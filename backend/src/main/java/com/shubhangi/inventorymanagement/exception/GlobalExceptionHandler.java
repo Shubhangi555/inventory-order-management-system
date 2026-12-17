@@ -9,6 +9,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import java.util.stream.Collectors;
 import com.shubhangi.inventorymanagement.exception.DuplicateResourceException;
 import com.shubhangi.inventorymanagement.dto.ApiErrorResponse;
+import com.shubhangi.inventorymanagement.exception.InsufficientStockException;
 
 // @RestControllerAdvice makes this a centralized exception handler for REST controllers.
 @RestControllerAdvice
@@ -78,4 +79,17 @@ public ResponseEntity<ApiErrorResponse> handleDuplicateResource(
 
     return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
 }
+
+        // Handle stock deduction requests that exceed available inventory.
+        @ExceptionHandler(InsufficientStockException.class)
+        public ResponseEntity<ApiErrorResponse> handleInsufficientStock(
+                InsufficientStockException exception
+        ) {
+        ApiErrorResponse error = new ApiErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                exception.getMessage()
+        );
+
+        return ResponseEntity.badRequest().body(error);
+        }
 }
