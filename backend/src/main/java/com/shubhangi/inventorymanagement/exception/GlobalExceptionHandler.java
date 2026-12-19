@@ -92,4 +92,17 @@ public ResponseEntity<ApiErrorResponse> handleDuplicateResource(
 
         return ResponseEntity.badRequest().body(error);
         }
+
+        // Handle invalid business operations, such as invalid order status transitions.
+        @ExceptionHandler(IllegalArgumentException.class)
+        public ResponseEntity<ApiErrorResponse> handleIllegalArgument(
+                IllegalArgumentException exception
+        ) {
+        ApiErrorResponse error = new ApiErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                exception.getMessage()
+        );
+
+        return ResponseEntity.badRequest().body(error);
+        }
 }
